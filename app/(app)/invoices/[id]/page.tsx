@@ -24,6 +24,7 @@ import {
   formatMoney,
   formatOffsetBadge,
   formatShortDate,
+  getInvoiceActionErrorMessage,
   getOffsetTone,
   getRemainingMinor,
   getTodayIsoDate,
@@ -111,6 +112,7 @@ async function InvoiceDetailContent({
   const rawActionError = Array.isArray(resolvedSearchParams.actionError)
     ? resolvedSearchParams.actionError[0]
     : resolvedSearchParams.actionError;
+  const actionErrorMessage = getInvoiceActionErrorMessage(rawActionError);
   const rawActionNotice = Array.isArray(resolvedSearchParams.actionNotice)
     ? resolvedSearchParams.actionNotice[0]
     : resolvedSearchParams.actionNotice;
@@ -265,12 +267,12 @@ async function InvoiceDetailContent({
         </div>
       )}
 
-      {rawActionError && (
+      {actionErrorMessage && (
         <div
           role="alert"
           className="rounded-[12px] border border-[#FECDD3] bg-[#FFF5F6] px-4 py-2.5 text-xs font-medium text-[#9F1239]"
         >
-          {rawActionError}
+          {actionErrorMessage}
         </div>
       )}
 

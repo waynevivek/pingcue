@@ -10,6 +10,7 @@ import {
 import {
   createMemoryRateLimiter,
   getManualSendDailyLimit,
+  getTotalInvoiceLimit,
   isAllowedSameOrigin,
   isTimingSafeBearerMatch,
 } from "./security.ts";
@@ -151,4 +152,10 @@ test("getManualSendDailyLimit scales daily cap by user plan", () => {
   assert.equal(getManualSendDailyLimit("free"), 10);
   assert.equal(getManualSendDailyLimit("founding_pass"), 30);
   assert.equal(getManualSendDailyLimit("unknown"), 10);
+});
+
+test("getTotalInvoiceLimit caps stored invoices by user plan", () => {
+  assert.equal(getTotalInvoiceLimit("free"), 50);
+  assert.equal(getTotalInvoiceLimit("founding_pass"), 2000);
+  assert.equal(getTotalInvoiceLimit("unknown"), 50);
 });

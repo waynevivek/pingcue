@@ -222,6 +222,20 @@ export async function countActiveInvoices(userId: string): Promise<number> {
   ).length;
 }
 
+export async function countTotalInvoices(userId: string): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from("invoices")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+
+  if (error) {
+    throw new Error(`Failed to count invoices: ${error.message}`);
+  }
+
+  return count ?? 0;
+}
+
 export async function listReminderLogs(
   userId: string,
   invoiceId: string
@@ -255,7 +269,8 @@ export async function listSentEmailLogsByUser(
     .from("reminder_logs")
     .select("invoice_id, channel, offset_days, scheduled_for")
     .eq("user_id", userId)
-    .eq("channel", "email");
+    .eq("channel", "email")
+    .not("invoice_id", "is", null);
 
   const grouped = new Map<string, SentReminderLogRef[]>();
   if (error || !data) {
@@ -263,6 +278,7 @@ export async function listSentEmailLogsByUser(
   }
 
   for (const row of data as SentReminderLogRef[]) {
+    if (!row.invoice_id) continue;
     const existing = grouped.get(row.invoice_id);
     if (existing) {
       existing.push(row);

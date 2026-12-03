@@ -113,3 +113,8 @@ export function createMemoryRateLimiter({
 export function getManualSendDailyLimit(plan: string): number {
   return plan === "founding_pass" ? 30 : 10;
 }
+
+/** Total stored-invoice cap per user (active + paid) to prevent DB bloat abuse. */
+export function getTotalInvoiceLimit(plan: string): number {
+  return plan === "founding_pass" ? 2000 : 50;
+}

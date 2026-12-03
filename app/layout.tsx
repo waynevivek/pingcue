@@ -40,6 +40,17 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+  },
   keywords: [
     "PingCue",
     "automated invoice reminders",
@@ -117,13 +128,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${figtree.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          defer
-          src="https://www.ship-or-die.com/hackathon/verify.js"
-          data-site="a35f839d5bfd45b002946ef70cb6b46e10a59388"
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         {children}
         <AnalyticsProviders />

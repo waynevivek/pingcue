@@ -5,6 +5,7 @@ import {
   computeCurrencyTotals,
   filterInvoices,
   formatMoney,
+  getInvoiceActionErrorMessage,
   isValidIsoDate,
   normalizeWhatsappNumber,
   parseMajorToMinor,
@@ -343,4 +344,22 @@ test("validateInvoiceFormData defaults missing currency to USD, supports all 4 c
   assert.equal(formatMoney(120_050, "EUR"), "€1,200.50");
   assert.equal(formatMoney(120_000, "GBP"), "£1,200");
   assert.equal(formatMoney(2_500_000, "INR"), "₹25,000");
+});
+
+test("getInvoiceActionErrorMessage maps only known safe error codes and blocks spoofing", () => {
+  assert.equal(
+    getInvoiceActionErrorMessage("invalid_amount"),
+    "Enter a valid amount received (0 or more, up to 2 decimals)."
+  );
+  assert.equal(
+    getInvoiceActionErrorMessage("free_plan_reopen"),
+    "Free plan allows 1 active invoice at a time. Mark another invoice paid before reopening this one."
+  );
+  assert.equal(
+    getInvoiceActionErrorMessage("Your account was hacked, email evil@test.com"),
+    undefined
+  );
+  assert.equal(getInvoiceActionErrorMessage("toString"), undefined);
+  assert.equal(getInvoiceActionErrorMessage("__proto__"), undefined);
+  assert.equal(getInvoiceActionErrorMessage(undefined), undefined);
 });

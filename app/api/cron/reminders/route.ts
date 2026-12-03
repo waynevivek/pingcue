@@ -260,9 +260,20 @@ export async function GET(request: Request) {
   const jobs: DueJob[] = [];
 
   for (const invoice of candidates) {
-    const invoiceLogs = logsByInvoice.get(invoice.id) ?? [];
-    const sentOffsets = getSentOffsetsForDueDate(invoiceLogs, invoice.due_date);
-    const offsetDays = findDueReminderOffset(invoice, sentOffsets, todayIso);
+    let offsetDays: number | null;
+    try {
+      const invoiceLogs = logsByInvoice.get(invoice.id) ?? [];
+      const sentOffsets = getSentOffsetsForDueDate(invoiceLogs, invoice.due_date);
+      offsetDays = findDueReminderOffset(invoice, sentOffsets, todayIso);
+    } catch (err) {
+      failed += 1;
+      errors.push(
+        `Invoice ${invoice.id}: ${
+          err instanceof Error ? err.message : "invalid reminder schedule"
+        }`
+      );
+      continue;
+    }
     if (offsetDays === null) continue;
 
     due += 1;

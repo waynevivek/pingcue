@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   countActiveInvoices,
+  countTotalInvoices,
   createSupabaseAdminClient,
   getInvoiceById,
   getUserProfile,
@@ -20,6 +21,7 @@ import {
   isValidIsoDate,
   parseMajorToMinor,
   validateInvoiceFormData,
+  type InvoiceActionErrorCode,
   type InvoiceFormState,
 } from "@/lib/invoices";
 import {
@@ -27,7 +29,10 @@ import {
   getNextReminderOffset,
   getSentOffsetsForDueDate,
 } from "@/lib/reminders";
-import { getManualSendDailyLimit } from "@/lib/security";
+import {
+  getManualSendDailyLimit,
+  getTotalInvoiceLimit,
+} from "@/lib/security";
 import { getSupabaseAdminEnv } from "@/lib/supabase-env";
 
 const TEST_EMAIL_HOURLY_LIMIT = 5;
@@ -49,8 +54,17 @@ function isFreePlanLimitError(
   return Boolean(error?.message?.includes("FREE_PLAN_LIMIT"));
 }
 
-function redirectWithActionError(invoiceId: string, message: string): never {
-  redirect(`/invoices/${invoiceId}?actionError=${encodeURIComponent(message)}`);
+function isTotalInvoiceLimitError(
+  error: { message?: string } | null | undefined
+): boolean {
+  return Boolean(error?.message?.includes("TOTAL_INVOICE_LIMIT"));
+}
+
+function redirectWithActionError(
+  invoiceId: string,
+  code: InvoiceActionErrorCode
+): never {
+  redirect(`/invoices/${invoiceId}?actionError=${code}`);
 }
 
 export async function createInvoiceAction(
@@ -67,17 +81,28 @@ export async function createInvoiceAction(
     };
   }
 
+  const [profile, totalCount] = await Promise.all([
+    getUserProfile(user.id, user.email ?? ""),
+    countTotalInvoices(user.id),
+  ]);
+  const totalLimit = getTotalInvoiceLimit(profile.plan);
+  if (totalCount >= totalLimit) {
+    return {
+      error:
+        profile.plan === "free"
+          ? `Free plan supports up to ${totalLimit} stored invoices. Delete an older paid invoice or unlock the $19 Founding Pass.`
+          : `You have reached the workspace limit of ${totalLimit} stored invoices. Delete older settled invoices to add new ones.`,
+    };
+  }
+
   const isActive = parsed.data.amount_received_minor < parsed.data.amount_minor;
-  if (isActive) {
-    const profile = await getUserProfile(user.id, user.email ?? "");
-    if (profile.plan === "free") {
-      const activeCount = await countActiveInvoices(user.id);
-      if (activeCount >= 1) {
-        return {
-          error:
-            "Free plan includes 1 active invoice at a time. Mark your existing invoice paid or unlock the $19 Founding Pass for unlimited invoices.",
-        };
-      }
+  if (isActive && profile.plan === "free") {
+    const activeCount = await countActiveInvoices(user.id);
+    if (activeCount >= 1) {
+      return {
+        error:
+          "Free plan includes 1 active invoice at a time. Mark your existing invoice paid or unlock the $19 Founding Pass for unlimited invoices.",
+      };
     }
   }
 
@@ -95,6 +120,14 @@ export async function createInvoiceAction(
       return {
         error:
           "Free plan includes 1 active invoice at a time. Mark your existing invoice paid or unlock the $19 Founding Pass for unlimited invoices.",
+      };
+    }
+    if (isTotalInvoiceLimitError(error)) {
+      return {
+        error:
+          profile.plan === "free"
+            ? `Free plan supports up to ${totalLimit} stored invoices. Delete an older paid invoice or unlock the $19 Founding Pass.`
+            : `You have reached the workspace limit of ${totalLimit} stored invoices.`,
       };
     }
     return {
@@ -179,17 +212,11 @@ export async function recordPaymentAction(
     : parseMajorToMinor(String(formData.get("amount_received") ?? ""));
 
   if (receivedMinor === null) {
-    redirectWithActionError(
-      invoiceId,
-      "Enter a valid amount received (0 or more, up to 2 decimals)."
-    );
+    redirectWithActionError(invoiceId, "invalid_amount");
   }
 
   if (receivedMinor > invoice.amount_minor) {
-    redirectWithActionError(
-      invoiceId,
-      "Amount received cannot exceed the invoice amount."
-    );
+    redirectWithActionError(invoiceId, "amount_exceeds");
   }
 
   const wasPaid = invoice.amount_received_minor >= invoice.amount_minor;
@@ -199,10 +226,7 @@ export async function recordPaymentAction(
     if (profile.plan === "free") {
       const activeCount = await countActiveInvoices(user.id);
       if (activeCount >= 1) {
-        redirectWithActionError(
-          invoiceId,
-          "Free plan allows 1 active invoice at a time. Mark another invoice paid before reopening this one."
-        );
+        redirectWithActionError(invoiceId, "free_plan_reopen");
       }
     }
   }
@@ -215,15 +239,9 @@ export async function recordPaymentAction(
 
   if (error) {
     if (isFreePlanLimitError(error)) {
-      redirectWithActionError(
-        invoiceId,
-        "Free plan allows 1 active invoice at a time. Mark another invoice paid before reopening this one."
-      );
+      redirectWithActionError(invoiceId, "free_plan_reopen");
     }
-    redirectWithActionError(
-      invoiceId,
-      error.message || "Could not save payment progress. Please try again."
-    );
+    redirectWithActionError(invoiceId, "payment_save_failed");
   }
 
   revalidateInvoicePaths(invoiceId);
@@ -247,11 +265,11 @@ export async function pauseInvoiceAction(
   } else if (mode === "date") {
     const rawDate = String(formData.get("paused_until") ?? "").trim();
     if (!isValidIsoDate(rawDate)) {
-      redirectWithActionError(invoiceId, "Pick a valid pause date.");
+      redirectWithActionError(invoiceId, "invalid_pause_date");
     }
     pausedUntil = rawDate;
   } else if (mode !== "resume") {
-    redirectWithActionError(invoiceId, "Invalid pause action.");
+    redirectWithActionError(invoiceId, "invalid_pause_action");
   }
 
   const { error } = await supabase
@@ -261,10 +279,7 @@ export async function pauseInvoiceAction(
     .eq("user_id", user.id);
 
   if (error) {
-    redirectWithActionError(
-      invoiceId,
-      error.message || "Could not update reminder pause setting."
-    );
+    redirectWithActionError(invoiceId, "pause_save_failed");
   }
 
   revalidateInvoicePaths(invoiceId);
@@ -315,44 +330,17 @@ export async function sendTestEmailAction(
     return { error: "Your account does not have an email address set." };
   }
 
+  if (!user.email_confirmed_at) {
+    return {
+      error:
+        "Please confirm your account email address before sending test emails.",
+    };
+  }
+
   if (!getSupabaseAdminEnv()) {
     return {
       error:
         "Server email configuration is incomplete. Add SUPABASE_SERVICE_ROLE_KEY.",
-    };
-  }
-
-  const admin = createSupabaseAdminClient();
-  const now = Date.now();
-  const hourAgoMs = now - 60 * 60 * 1000;
-  const dayAgoIso = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-
-  const { data: recentTestLogs, error: rateLimitError } = await admin
-    .from("reminder_logs")
-    .select("sent_at")
-    .eq("user_id", user.id)
-    .eq("channel", "test_email")
-    .gte("sent_at", dayAgoIso);
-
-  if (rateLimitError) {
-    return { error: "Could not verify test email quota. Please try again." };
-  }
-
-  const recentList = recentTestLogs ?? [];
-  if (recentList.length >= TEST_EMAIL_DAILY_LIMIT) {
-    return {
-      error: `Daily test email limit reached (${TEST_EMAIL_DAILY_LIMIT} per 24 hours).`,
-    };
-  }
-
-  const hourlyCount = recentList.filter((row) => {
-    const sentAtMs = Date.parse(String(row.sent_at ?? ""));
-    return Number.isFinite(sentAtMs) && sentAtMs >= hourAgoMs;
-  }).length;
-
-  if (hourlyCount >= TEST_EMAIL_HOURLY_LIMIT) {
-    return {
-      error: `Hourly test email limit reached (${TEST_EMAIL_HOURLY_LIMIT} per hour). Please wait before sending another test.`,
     };
   }
 
@@ -378,6 +366,77 @@ export async function sendTestEmailAction(
       ? parsedRequestedOffset
       : getNextReminderOffset(invoice, sentOffsets, getTodayIsoDate());
 
+  const admin = createSupabaseAdminClient();
+
+  // Claim the test-email slot before calling Resend so concurrent bursts cannot bypass rate limits.
+  const { data: claimed, error: claimError } = await admin
+    .from("reminder_logs")
+    .insert({
+      invoice_id: invoice.id,
+      user_id: user.id,
+      offset_days: offsetDays,
+      channel: "test_email",
+      recipient_email: user.email,
+      delivery_status: "sent",
+      resend_id: null,
+    })
+    .select("id")
+    .single();
+
+  if (claimError) {
+    if (claimError.message?.includes("TEST_EMAIL_DAILY_LIMIT")) {
+      return {
+        error: `Daily test email limit reached (${TEST_EMAIL_DAILY_LIMIT} per 24 hours).`,
+      };
+    }
+    if (claimError.message?.includes("TEST_EMAIL_HOURLY_LIMIT")) {
+      return {
+        error: `Hourly test email limit reached (${TEST_EMAIL_HOURLY_LIMIT} per hour). Please wait before sending another test.`,
+      };
+    }
+    return { error: "Could not prepare test email. Please try again." };
+  }
+
+  if (!claimed) {
+    return { error: "Could not reserve test email slot. Please try again." };
+  }
+
+  const now = Date.now();
+  const hourAgoMs = now - 60 * 60 * 1000;
+  const dayAgoIso = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data: recentTestLogs, error: rateLimitError } = await admin
+    .from("reminder_logs")
+    .select("sent_at")
+    .eq("user_id", user.id)
+    .eq("channel", "test_email")
+    .gte("sent_at", dayAgoIso);
+
+  if (rateLimitError) {
+    await admin.from("reminder_logs").delete().eq("id", claimed.id);
+    return { error: "Could not verify test email quota. Please try again." };
+  }
+
+  const recentList = recentTestLogs ?? [];
+  if (recentList.length > TEST_EMAIL_DAILY_LIMIT) {
+    await admin.from("reminder_logs").delete().eq("id", claimed.id);
+    return {
+      error: `Daily test email limit reached (${TEST_EMAIL_DAILY_LIMIT} per 24 hours).`,
+    };
+  }
+
+  const hourlyCount = recentList.filter((row) => {
+    const sentAtMs = Date.parse(String(row.sent_at ?? ""));
+    return Number.isFinite(sentAtMs) && sentAtMs >= hourAgoMs;
+  }).length;
+
+  if (hourlyCount > TEST_EMAIL_HOURLY_LIMIT) {
+    await admin.from("reminder_logs").delete().eq("id", claimed.id);
+    return {
+      error: `Hourly test email limit reached (${TEST_EMAIL_HOURLY_LIMIT} per hour). Please wait before sending another test.`,
+    };
+  }
+
   const email = buildReminderEmail({
     invoice,
     offsetDays,
@@ -396,21 +455,17 @@ export async function sendTestEmailAction(
   });
 
   if (!result.ok) {
+    await admin.from("reminder_logs").delete().eq("id", claimed.id);
     return { error: result.error };
   }
 
-  const { error: logError } = await admin.from("reminder_logs").insert({
-    invoice_id: invoice.id,
-    user_id: user.id,
-    offset_days: offsetDays,
-    channel: "test_email",
-    recipient_email: user.email,
-    delivery_status: "sent",
-    resend_id: result.id || null,
-  });
+  const { error: updateError } = await admin
+    .from("reminder_logs")
+    .update({ resend_id: result.id || null })
+    .eq("id", claimed.id);
 
-  if (logError) {
-    console.error("Failed to record test_email log:", logError.message);
+  if (updateError) {
+    console.error("Failed to store test_email resend_id:", updateError.message);
   }
 
   revalidateInvoicePaths(invoiceId);
@@ -530,6 +585,26 @@ export async function sendReminderNowAction(
 
   if (!claimed) {
     return { error: "Could not acquire reminder send lock." };
+  }
+
+  // Re-check daily quota after claiming to block concurrent sends across multiple invoices.
+  const { count: claimedClientSends, error: postClaimLimitError } = await admin
+    .from("reminder_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("channel", "email")
+    .gte("sent_at", dayAgoIso);
+
+  if (postClaimLimitError || (claimedClientSends ?? 0) > dailyLimit) {
+    await admin.from("reminder_logs").delete().eq("id", claimed.id);
+    if (postClaimLimitError) {
+      return {
+        error: "Could not verify client reminder quota. Please try again.",
+      };
+    }
+    return {
+      error: `Daily client reminder limit reached (${dailyLimit} per 24 hours). Scheduled cron reminders continue normally.`,
+    };
   }
 
   const email = buildReminderEmail({

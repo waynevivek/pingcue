@@ -287,6 +287,33 @@ export type InvoiceFormState = {
   success?: string;
 };
 
+export const INVOICE_ACTION_ERROR_MESSAGES = {
+  invalid_amount:
+    "Enter a valid amount received (0 or more, up to 2 decimals).",
+  amount_exceeds: "Amount received cannot exceed the invoice amount.",
+  free_plan_reopen:
+    "Free plan allows 1 active invoice at a time. Mark another invoice paid before reopening this one.",
+  payment_save_failed: "Could not save payment progress. Please try again.",
+  invalid_pause_date: "Pick a valid pause date.",
+  invalid_pause_action: "Invalid pause action.",
+  pause_save_failed: "Could not update reminder pause setting.",
+} as const;
+
+export type InvoiceActionErrorCode = keyof typeof INVOICE_ACTION_ERROR_MESSAGES;
+
+/** Maps only known safe invoice action error codes to user-facing messages. */
+export function getInvoiceActionErrorMessage(
+  code: string | null | undefined
+): string | undefined {
+  if (!code) return undefined;
+  return Object.prototype.hasOwnProperty.call(
+    INVOICE_ACTION_ERROR_MESSAGES,
+    code
+  )
+    ? INVOICE_ACTION_ERROR_MESSAGES[code as InvoiceActionErrorCode]
+    : undefined;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

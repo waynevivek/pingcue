@@ -1,3 +1,15 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-12-03T18:02:05.642Z",
+        "reason": "Transactional HTML email fallback stack: email clients (Gmail/Outlook) do not load custom web fonts like Figtree, so Arial is required as an email-safe fallback."
+      }
+    ]
+  }
 }

@@ -11,7 +11,7 @@ import {
 
 export interface ReminderLog {
   id: string;
-  invoice_id: string;
+  invoice_id: string | null;
   user_id: string;
   offset_days: number;
   channel: "email" | "test_email" | "whatsapp";
@@ -302,7 +302,7 @@ export function buildReminderEmail({
 
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#111111;line-height:1.6;">
+  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111111;line-height:1.6;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;padding:28px;">
       <p style="margin:0 0 16px;">Hi ${safeClient},</p>
       <p style="margin:0 0 16px;">${safeOpening}</p>
@@ -378,7 +378,7 @@ export function buildFreelancerDigestEmail({
 
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#111111;line-height:1.6;">
+  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111111;line-height:1.6;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;padding:28px;">
       <p style="margin:0 0 14px;">Hi ${escapeHtml(greetingName)},</p>
       <p style="margin:0 0 14px;">PingCue sent ${count} scheduled payment ${count === 1 ? "reminder" : "reminders"} on ${escapeHtml(dateLabel)}:</p>
@@ -427,7 +427,7 @@ export function buildCronAlertEmail({
 
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#111111;line-height:1.6;">
+  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111111;line-height:1.6;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #fecdd3;border-radius:16px;padding:24px;">
       <p style="margin:0 0 12px;font-weight:600;color:#9f1239;">PingCue daily cron reported failures on ${escapeHtml(dateIso)}</p>
       <p style="margin:0;font-size:13px;">Checked: ${summary.checked} · Due: ${summary.due} · Sent: ${summary.sent} · Failed: ${summary.failed} · Skipped cap: ${summary.skippedCap}</p>
@@ -494,7 +494,7 @@ export function buildDeliveryIssueAlertEmail({
 
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;color:#111111;line-height:1.6;">
+  <body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#111111;line-height:1.6;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #fecdd3;border-radius:16px;padding:28px;">
       <p style="margin:0 0 14px;">Hi ${safeGreeting},</p>
       <p style="margin:0 0 14px;font-weight:600;color:#9f1239;">${safeDetail}</p>
