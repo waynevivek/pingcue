@@ -57,6 +57,10 @@ const nextConfig: NextConfig = {
         headers: noIndexHeader,
       },
       {
+        source: "/login",
+        headers: noIndexHeader,
+      },
+      {
         source: "/auth/:path*",
         headers: noIndexHeader,
       },

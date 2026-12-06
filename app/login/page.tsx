@@ -19,6 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Sign in or create your free PingCue account to automate invoice payment reminders.",
   path: "/login",
+  noIndex: true,
 });
 
 function readParam(

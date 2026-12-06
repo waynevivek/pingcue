@@ -8,7 +8,9 @@ export type AnalyticsEventName =
   | "checkout_initiated"
   | "checkout_redirect_login"
   | "template_copy"
-  | "guide_cta_click";
+  | "guide_cta_click"
+  | "wame_link_copy"
+  | "wame_link_open";
 
 export type AnalyticsEventProps = Record<string, string | number | boolean>;
 

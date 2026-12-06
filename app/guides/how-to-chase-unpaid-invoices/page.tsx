@@ -12,6 +12,7 @@ import {
 import { SEO_CONTENT_LAST_MODIFIED } from "@/lib/seo-routes";
 import { getSiteUrl } from "@/lib/site-config";
 
+const PUBLISHED_DATE = "2026-11-27";
 const PATH = "/guides/how-to-chase-unpaid-invoices";
 const HEADLINE =
   "How to Chase Unpaid Invoices as a Freelancer Without Damaging Client Goodwill";
@@ -23,7 +24,7 @@ export const metadata = buildPageMetadata({
   description: DESCRIPTION,
   path: PATH,
   type: "article",
-  publishedTime: SEO_CONTENT_LAST_MODIFIED,
+  publishedTime: PUBLISHED_DATE,
   modifiedTime: SEO_CONTENT_LAST_MODIFIED,
   keywords: [
     "how to chase unpaid invoices",
@@ -92,7 +93,7 @@ export default function HowToChaseUnpaidInvoicesPage() {
           headline: HEADLINE,
           description: DESCRIPTION,
           path: PATH,
-          datePublished: SEO_CONTENT_LAST_MODIFIED,
+          datePublished: PUBLISHED_DATE,
           dateModified: SEO_CONTENT_LAST_MODIFIED,
           siteUrl,
         })}
@@ -108,7 +109,7 @@ export default function HowToChaseUnpaidInvoicesPage() {
             {HEADLINE}
           </h1>
           <ArticleMetaBar
-            publishedDate={SEO_CONTENT_LAST_MODIFIED}
+            publishedDate={PUBLISHED_DATE}
             updatedDate={SEO_CONTENT_LAST_MODIFIED}
           />
           <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">

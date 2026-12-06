@@ -343,3 +343,54 @@ export function buildArticleJsonLd({
     ],
   };
 }
+
+export function buildFreeToolJsonLd({
+  name,
+  description,
+  path,
+  featureList,
+  siteUrl = getSiteUrl(),
+}: {
+  name: string;
+  description: string;
+  path: string;
+  featureList: readonly string[];
+  siteUrl?: string;
+}): JsonLdValue {
+  const pageUrl = toAbsoluteUrl(path, siteUrl);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationJsonLd(siteUrl),
+      buildFounderPersonJsonLd(siteUrl),
+      {
+        "@type": ["WebApplication", "SoftwareApplication"],
+        "@id": `${pageUrl}#tool`,
+        name,
+        description,
+        url: pageUrl,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Web",
+        browserRequirements: "Requires JavaScript. Modern web browser.",
+        isAccessibleForFree: true,
+        inLanguage: "en",
+        image: `${siteUrl}/opengraph-image`,
+        featureList,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: pageUrl,
+        },
+        author: {
+          "@id": `${siteUrl}/#founder`,
+        },
+        publisher: {
+          "@id": `${siteUrl}/#organization`,
+        },
+      },
+    ],
+  };
+}

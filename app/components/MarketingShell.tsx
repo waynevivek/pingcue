@@ -51,6 +51,12 @@ export function MarketingShell({
               WhatsApp nudges
             </Link>
             <Link
+              href="/tools/whatsapp-payment-link-generator"
+              className="rounded-full px-3.5 py-1.5 transition-all duration-150 hover:bg-white hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+            >
+              wa.me tool
+            </Link>
+            <Link
               href="/compare/pingcue-vs-invoicing-suites"
               className="rounded-full px-3.5 py-1.5 transition-all duration-150 hover:bg-white hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
             >
@@ -181,6 +187,30 @@ export function MarketingShell({
               className="hover:text-[#111111]"
             >
               WhatsApp templates
+            </Link>
+            <Link
+              href="/tools/whatsapp-payment-link-generator"
+              className="hover:text-[#111111]"
+            >
+              wa.me generator
+            </Link>
+            <Link
+              href="/templates/stripe-payment-link-reminder"
+              className="hover:text-[#111111]"
+            >
+              Stripe templates
+            </Link>
+            <Link
+              href="/templates/upi-payment-reminder-message"
+              className="hover:text-[#111111]"
+            >
+              UPI templates
+            </Link>
+            <Link
+              href="/templates/wise-paypal-payment-reminder"
+              className="hover:text-[#111111]"
+            >
+              Wise &amp; PayPal
             </Link>
             <Link
               href="/guides/how-to-chase-unpaid-invoices"

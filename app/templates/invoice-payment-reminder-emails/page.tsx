@@ -13,23 +13,26 @@ import {
 import { SEO_CONTENT_LAST_MODIFIED } from "@/lib/seo-routes";
 import { getSiteUrl } from "@/lib/site-config";
 
+const PUBLISHED_DATE = "2026-11-27";
 const PATH = "/templates/invoice-payment-reminder-emails";
 const HEADLINE =
   "Invoice Payment Reminder Email Templates: Polite to Final Notice (-3d to +30d)";
 const DESCRIPTION =
-  "Copy 8 polite-to-final invoice payment reminder email templates (-3d to +30d), partial-payment scripts, and pause notes for freelance payment links.";
+  "Copy 8 polite-to-final invoice reminder and overdue follow-up email templates, plus partial-payment scripts for freelancers chasing unpaid invoices.";
 
 export const metadata = buildPageMetadata({
-  title: "Invoice Reminder Email Templates (-3d to +30d)",
+  title: "Invoice Reminder & Follow-Up Email Templates",
   description: DESCRIPTION,
   path: PATH,
   type: "article",
-  publishedTime: SEO_CONTENT_LAST_MODIFIED,
+  publishedTime: PUBLISHED_DATE,
   modifiedTime: SEO_CONTENT_LAST_MODIFIED,
   keywords: [
+    "invoice reminder email",
+    "invoice chasing email template",
+    "invoice payment follow up email",
     "invoice payment reminder email template",
     "polite overdue invoice email",
-    "freelance payment follow up email",
     "final notice unpaid invoice email",
     "partial payment reminder email",
   ],
@@ -228,7 +231,7 @@ export default function InvoiceEmailTemplatesPage() {
           headline: HEADLINE,
           description: DESCRIPTION,
           path: PATH,
-          datePublished: SEO_CONTENT_LAST_MODIFIED,
+          datePublished: PUBLISHED_DATE,
           dateModified: SEO_CONTENT_LAST_MODIFIED,
           siteUrl,
         })}
@@ -244,7 +247,7 @@ export default function InvoiceEmailTemplatesPage() {
             {HEADLINE}
           </h1>
           <ArticleMetaBar
-            publishedDate={SEO_CONTENT_LAST_MODIFIED}
+            publishedDate={PUBLISHED_DATE}
             updatedDate={SEO_CONTENT_LAST_MODIFIED}
           />
           <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">

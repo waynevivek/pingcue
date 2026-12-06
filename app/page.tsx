@@ -125,6 +125,12 @@ export default function HomePage() {
             >
               FAQ
             </a>
+            <Link
+              href="/guides"
+              className="rounded-full px-3.5 py-1.5 transition-all duration-150 hover:bg-white hover:text-[#111111] hover:shadow-[0_1px_2px_rgba(0,0,0,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+            >
+              Guides
+            </Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -840,6 +846,14 @@ export default function HomePage() {
                       className="inline-block rounded py-0.5 transition-colors hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
                     >
                       WhatsApp Nudges
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/tools/whatsapp-payment-link-generator"
+                      className="inline-block rounded py-0.5 transition-colors hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                    >
+                      wa.me Generator
                     </Link>
                   </li>
                   <li>

@@ -4,6 +4,7 @@ import { CopyableTemplateCard } from "@/app/components/CopyableTemplateCard";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import { OpenFaqList } from "@/app/components/OpenFaqList";
+import { WhatsappLinkGenerator } from "@/app/components/WhatsappLinkGenerator";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -13,18 +14,19 @@ import {
 import { SEO_CONTENT_LAST_MODIFIED } from "@/lib/seo-routes";
 import { getSiteUrl } from "@/lib/site-config";
 
+const PUBLISHED_DATE = "2026-11-27";
 const PATH = "/templates/whatsapp-payment-reminder-messages";
 const HEADLINE =
   "Polite WhatsApp Payment Reminder Message Templates for Freelancers";
 const DESCRIPTION =
-  "Copy 5 polite WhatsApp payment reminder messages for Stripe, Wise, PayPal, UPI, or bank links, plus wa.me URL formatting tips for freelancers.";
+  "Copy 5 polite WhatsApp payment reminder messages for Stripe, Wise, PayPal, UPI, or bank links, plus a free wa.me reminder link generator.";
 
 export const metadata = buildPageMetadata({
   title: "WhatsApp Payment Reminder Templates",
   description: DESCRIPTION,
   path: PATH,
   type: "article",
-  publishedTime: SEO_CONTENT_LAST_MODIFIED,
+  publishedTime: PUBLISHED_DATE,
   modifiedTime: SEO_CONTENT_LAST_MODIFIED,
   keywords: [
     "WhatsApp payment reminder message",
@@ -114,7 +116,7 @@ export default function WhatsappTemplatesPage() {
           headline: HEADLINE,
           description: DESCRIPTION,
           path: PATH,
-          datePublished: SEO_CONTENT_LAST_MODIFIED,
+          datePublished: PUBLISHED_DATE,
           dateModified: SEO_CONTENT_LAST_MODIFIED,
           siteUrl,
         })}
@@ -130,7 +132,7 @@ export default function WhatsappTemplatesPage() {
             {HEADLINE}
           </h1>
           <ArticleMetaBar
-            publishedDate={SEO_CONTENT_LAST_MODIFIED}
+            publishedDate={PUBLISHED_DATE}
             updatedDate={SEO_CONTENT_LAST_MODIFIED}
           />
           <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
@@ -238,6 +240,20 @@ export default function WhatsappTemplatesPage() {
             />
           ))}
         </section>
+
+        {/* Interactive wa.me generator */}
+        <div className="mt-10">
+          <WhatsappLinkGenerator headingId="wa-embedded-generator-heading" />
+          <p className="mt-2.5 text-right text-xs text-[#52525B]">
+            Need a standalone link to bookmark?{" "}
+            <Link
+              href="/tools/whatsapp-payment-link-generator"
+              className="font-semibold text-[#111111] underline hover:text-[#52525B]"
+            >
+              Open the full WhatsApp Payment Link Generator →
+            </Link>
+          </p>
+        </div>
 
         {/* Concrete wa.me URL encoding reference */}
         <section

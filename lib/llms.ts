@@ -24,7 +24,8 @@ export function buildLlmsTxt(
       route.includeInLlms &&
       (route.category === "guide" ||
         route.category === "template" ||
-        route.category === "comparison")
+        route.category === "comparison" ||
+        route.category === "tool")
   );
   const legalRoutes = PUBLIC_SEO_ROUTES.filter(
     (route) => route.includeInLlms && route.category === "legal"

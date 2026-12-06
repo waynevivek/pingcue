@@ -4,6 +4,7 @@ import { buildLlmsFullTxt, buildLlmsTxt } from "./llms.ts";
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
+  buildFreeToolJsonLd,
   buildHomeJsonLd,
   buildPageMetadata,
   FOUNDER_NAME,
@@ -215,6 +216,20 @@ test("JSON-LD builders produce valid WebApplication/Person/Article @graph schema
   assert.deepEqual(articleGraph[2].publisher, {
     "@id": "https://pingcue.app/#organization",
   });
+
+  const tool = buildFreeToolJsonLd({
+    name: "WhatsApp Payment Reminder Link Generator — PingCue",
+    description: "Free wa.me generator",
+    path: "/tools/whatsapp-payment-link-generator",
+    featureList: ["E.164 normalization"],
+    siteUrl: "https://pingcue.app",
+  });
+  const toolGraph = tool["@graph"] as Array<Record<string, unknown>>;
+  assert.deepEqual(
+    toolGraph.map((node) => node["@type"]),
+    ["Organization", "Person", ["WebApplication", "SoftwareApplication"]]
+  );
+  assert.equal(toolGraph[2].isAccessibleForFree, true);
 });
 
 test("PUBLIC_SEO_ROUTES, sitemap exclusions, llms.txt hygiene, and llms-full.txt stay aligned", () => {
@@ -238,6 +253,34 @@ test("PUBLIC_SEO_ROUTES, sitemap exclusions, llms.txt hygiene, and llms-full.txt
   assert.ok(
     urls.includes("https://pingcue.app/templates/invoice-payment-reminder-emails")
   );
+  assert.ok(
+    urls.includes("https://pingcue.app/tools/whatsapp-payment-link-generator")
+  );
+  assert.ok(
+    urls.includes("https://pingcue.app/templates/stripe-payment-link-reminder")
+  );
+  assert.ok(
+    urls.includes("https://pingcue.app/templates/upi-payment-reminder-message")
+  );
+  assert.ok(
+    urls.includes("https://pingcue.app/templates/wise-paypal-payment-reminder")
+  );
+
+  for (const route of PUBLIC_SEO_ROUTES.filter(
+    (item) => item.includeInSitemap && item.category !== "legal" && item.path !== "/"
+  )) {
+    const fullTitle = route.title.includes("PingCue")
+      ? route.title
+      : `${route.title} — PingCue`;
+    assert.ok(
+      fullTitle.length <= 62,
+      `Route ${route.path} title too long (${fullTitle.length}): ${fullTitle}`
+    );
+    assert.ok(
+      route.description.length >= 120 && route.description.length <= 160,
+      `Route ${route.path} description out of bounds (${route.description.length})`
+    );
+  }
 
   const llms = buildLlmsTxt("https://pingcue.app", "support@pingcue.app");
   assert.match(llms, /https:\/\/pingcue\.app\/llms-full\.txt/);

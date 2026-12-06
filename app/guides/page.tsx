@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Mail, MessageCircle, Scale } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CreditCard,
+  Globe,
+  IndianRupee,
+  Link2,
+  Mail,
+  MessageCircle,
+  Scale,
+} from "lucide-react";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import {
@@ -66,6 +76,46 @@ const RESOURCE_CARDS = [
     textTint: "text-[#5C232B]",
     icon: Scale,
   },
+  {
+    href: "/tools/whatsapp-payment-link-generator",
+    tag: "Free interactive tool · wa.me",
+    title: "WhatsApp payment reminder link generator",
+    description:
+      "Normalize international phone numbers and generate polite, prefilled wa.me payment reminder links in seconds—100% browser-side, zero API setup.",
+    surface: "bg-[#C3F584]",
+    textTint: "text-[#1A3107]",
+    icon: Link2,
+  },
+  {
+    href: "/templates/stripe-payment-link-reminder",
+    tag: "Stripe Payment Links · 6 scripts",
+    title: "Stripe Payment Link reminder email & WhatsApp templates",
+    description:
+      "Follow up on unpaid buy.stripe.com checkout links without paying 0.4%–0.5% Stripe Invoicing fees, from early -3d heads-up to final notice.",
+    surface: "bg-[#D9E6FF]",
+    textTint: "text-[#1E335C]",
+    icon: CreditCard,
+  },
+  {
+    href: "/templates/upi-payment-reminder-message",
+    tag: "INR · UPI & Razorpay · 6 scripts",
+    title: "Polite UPI & Razorpay payment reminder messages",
+    description:
+      "Respectful WhatsApp and email payment follow-ups in INR—covering 50% advances, ₹1L UPI daily limit splits, TDS checks, and UTR confirmations.",
+    surface: "bg-[#FFF1A8]",
+    textTint: "text-[#4B4116]",
+    icon: IndianRupee,
+  },
+  {
+    href: "/templates/wise-paypal-payment-reminder",
+    tag: "Cross-border · USD · EUR · GBP",
+    title: "Wise, PayPal & international wire reminder emails",
+    description:
+      "6 cross-border payment follow-up scripts built around ACH/SEPA/Wise clearing windows, multi-currency clarity, and partial wire balances.",
+    surface: "bg-[#FFD7DC]",
+    textTint: "text-[#5C232B]",
+    icon: Globe,
+  },
 ] as const;
 
 const SCENARIO_ROUTES = [
@@ -76,10 +126,28 @@ const SCENARIO_ROUTES = [
     cta: "Open email templates",
   },
   {
-    situation: "Your client replies faster on WhatsApp than email",
-    recommendation: "Use a 2-line prefilled wa.me payment nudge",
-    href: "/templates/whatsapp-payment-reminder-messages",
-    cta: "Open WhatsApp templates",
+    situation: "You want a ready-to-tap wa.me payment nudge link right now",
+    recommendation: "Generate a prefilled WhatsApp link in your browser",
+    href: "/tools/whatsapp-payment-link-generator",
+    cta: "Open wa.me generator",
+  },
+  {
+    situation: "Your client hasn't paid a Stripe Payment Link yet",
+    recommendation: "Use scripts tailored for buy.stripe.com checkout URLs",
+    href: "/templates/stripe-payment-link-reminder",
+    cta: "Open Stripe templates",
+  },
+  {
+    situation: "You bill Indian clients in INR via UPI, GPay, or Razorpay",
+    recommendation: "Copy polite INR WhatsApp & email nudges with UTR prompts",
+    href: "/templates/upi-payment-reminder-message",
+    cta: "Open UPI templates",
+  },
+  {
+    situation: "You invoice international clients via Wise, PayPal, or wire",
+    recommendation: "Follow up around cross-border clearing windows cleanly",
+    href: "/templates/wise-paypal-payment-reminder",
+    cta: "Open Wise & PayPal templates",
   },
   {
     situation: "You want a repeatable system for partial payments & client promises",

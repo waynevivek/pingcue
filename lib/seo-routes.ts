@@ -1,4 +1,10 @@
-export type PublicRouteCategory = "core" | "guide" | "template" | "comparison" | "legal";
+export type PublicRouteCategory =
+  | "core"
+  | "guide"
+  | "template"
+  | "comparison"
+  | "tool"
+  | "legal";
 
 export type PublicSeoRoute = {
   path: string;
@@ -13,7 +19,7 @@ export type PublicSeoRoute = {
   includeOgImage?: boolean;
 };
 
-export const SEO_CONTENT_LAST_MODIFIED = "2026-11-27";
+export const SEO_CONTENT_LAST_MODIFIED = "2026-12-06";
 export const LEGAL_CONTENT_LAST_MODIFIED = "2026-11-24";
 
 /**
@@ -48,9 +54,9 @@ export const PUBLIC_SEO_ROUTES: readonly PublicSeoRoute[] = [
   },
   {
     path: "/templates/invoice-payment-reminder-emails",
-    title: "Invoice Reminder Email Templates (-3d to +30d)",
+    title: "Invoice Reminder & Follow-Up Email Templates",
     description:
-      "Copy 8 polite-to-final invoice payment reminder email templates (-3d to +30d), partial-payment scripts, and pause notes for freelance payment links.",
+      "Copy 8 polite-to-final invoice reminder and overdue follow-up email templates, plus partial-payment scripts for freelancers chasing unpaid invoices.",
     category: "template",
     lastModified: SEO_CONTENT_LAST_MODIFIED,
     changeFrequency: "monthly",
@@ -62,11 +68,59 @@ export const PUBLIC_SEO_ROUTES: readonly PublicSeoRoute[] = [
     path: "/templates/whatsapp-payment-reminder-messages",
     title: "WhatsApp Payment Reminder Templates",
     description:
-      "Copy 5 polite WhatsApp payment reminder messages for Stripe, Wise, PayPal, UPI, or bank links, plus wa.me URL formatting tips for freelancers.",
+      "Copy 5 polite WhatsApp payment reminder messages for Stripe, Wise, PayPal, UPI, or bank links, plus a free wa.me reminder link generator.",
     category: "template",
     lastModified: SEO_CONTENT_LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.9,
+    includeInSitemap: true,
+    includeInLlms: true,
+  },
+  {
+    path: "/tools/whatsapp-payment-link-generator",
+    title: "WhatsApp Payment Reminder Link Generator (wa.me)",
+    description:
+      "Generate polite, prefilled WhatsApp payment reminder links (wa.me) for Stripe, Wise, PayPal, UPI, or bank links. Free, browser-only, no API required.",
+    category: "tool",
+    lastModified: SEO_CONTENT_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.9,
+    includeInSitemap: true,
+    includeInLlms: true,
+  },
+  {
+    path: "/templates/stripe-payment-link-reminder",
+    title: "Stripe Payment Link Reminder Email Templates",
+    description:
+      "Follow up on unpaid Stripe Payment Links without paying 0.4% Stripe Invoicing fees. Copy 6 polite-to-firm email and WhatsApp reminder templates.",
+    category: "template",
+    lastModified: SEO_CONTENT_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    includeInSitemap: true,
+    includeInLlms: true,
+  },
+  {
+    path: "/templates/upi-payment-reminder-message",
+    title: "UPI & Razorpay Payment Reminder Messages",
+    description:
+      "Copy 6 polite UPI and Razorpay payment reminder messages in INR for WhatsApp and email—covering advances, overdue balances, and UTR confirmations.",
+    category: "template",
+    lastModified: SEO_CONTENT_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    includeInSitemap: true,
+    includeInLlms: true,
+  },
+  {
+    path: "/templates/wise-paypal-payment-reminder",
+    title: "Wise & PayPal Payment Reminder Email Templates",
+    description:
+      "Copy 6 polite Wise, PayPal.Me, and international wire payment reminder emails for cross-border freelance invoices in USD, EUR, and GBP.",
+    category: "template",
+    lastModified: SEO_CONTENT_LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.85,
     includeInSitemap: true,
     includeInLlms: true,
   },

@@ -13,6 +13,7 @@ import {
 import { SEO_CONTENT_LAST_MODIFIED } from "@/lib/seo-routes";
 import { getSiteUrl } from "@/lib/site-config";
 
+const PUBLISHED_DATE = "2026-11-27";
 const PATH = "/compare/pingcue-vs-invoicing-suites";
 const HEADLINE =
   "PingCue vs Full Invoicing Suites vs Manual Reminders: Which Fits Your Freelance Workflow?";
@@ -24,7 +25,7 @@ export const metadata = buildPageMetadata({
   description: DESCRIPTION,
   path: PATH,
   type: "article",
-  publishedTime: SEO_CONTENT_LAST_MODIFIED,
+  publishedTime: PUBLISHED_DATE,
   modifiedTime: SEO_CONTENT_LAST_MODIFIED,
   keywords: [
     "PingCue vs invoicing software",
@@ -117,7 +118,7 @@ export default function ComparePingCuePage() {
           headline: HEADLINE,
           description: DESCRIPTION,
           path: PATH,
-          datePublished: SEO_CONTENT_LAST_MODIFIED,
+          datePublished: PUBLISHED_DATE,
           dateModified: SEO_CONTENT_LAST_MODIFIED,
           siteUrl,
         })}
@@ -133,7 +134,7 @@ export default function ComparePingCuePage() {
             {HEADLINE}
           </h1>
           <ArticleMetaBar
-            publishedDate={SEO_CONTENT_LAST_MODIFIED}
+            publishedDate={PUBLISHED_DATE}
             updatedDate={SEO_CONTENT_LAST_MODIFIED}
           />
           <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
