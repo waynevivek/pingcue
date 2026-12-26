@@ -38,10 +38,10 @@ export const metadata = buildPageMetadata({
 const RESOURCE_CARDS = [
   {
     href: "/templates/invoice-payment-reminder-emails",
-    tag: "Email templates · 8 scripts",
-    title: "Invoice payment reminder email templates (-3d to +30d)",
+    tag: "Free email generator · 8 scripts",
+    title: "Invoice payment reminder email generator & templates (-3d to +30d)",
     description:
-      "Polite, firm, and final-notice email templates you can copy immediately—including partial-payment reminders and payment-promise confirmations.",
+      "Generate a customized reminder email with 1-click Gmail compose and automated cadence handoff, or copy 8 polite-to-final scripts immediately.",
     surface: "bg-[#FFF1A8]",
     textTint: "text-[#4B4116]",
     icon: Mail,
@@ -203,9 +203,22 @@ export default function GuidesHubPage() {
           Invoice reminder guides &amp; copy-ready templates
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-          Practical follow-up scripts and workflows for solo freelancers who
-          bill via payment links over email or WhatsApp. Copy any script
-          directly, or automate the entire cadence inside PingCue.
+          Practical follow-up scripts and free generators for solo freelancers
+          who bill via payment links over email or WhatsApp. Looking for an{" "}
+          <Link
+            href="/"
+            className="font-semibold text-[#111111] underline hover:text-[#52525B]"
+          >
+            automated payment reminder tool for freelancers
+          </Link>
+          ? Start with PingCue directly, or compare it against{" "}
+          <Link
+            href="/compare/pingcue-vs-invoicing-suites"
+            className="font-semibold text-[#111111] underline hover:text-[#52525B]"
+          >
+            full invoicing suites
+          </Link>
+          .
         </p>
       </header>
 

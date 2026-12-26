@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { UpgradeCheckoutButton } from "@/app/components/UpgradeCheckoutButton";
 import { countActiveInvoices, getUserProfile, requireUser } from "@/lib/db";
+import { parseInvoicePrefillParams } from "@/lib/email-generator";
 import { addDaysIso, getTodayIsoDate } from "@/lib/invoices";
 import { InvoiceForm } from "../InvoiceForm";
 
@@ -12,17 +13,25 @@ export const metadata: Metadata = {
   title: "New invoice — PingCue",
 };
 
-async function NewInvoiceContent() {
+async function NewInvoiceContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
   const { user } = await requireUser();
   const todayIso = getTodayIsoDate();
 
-  const [profile, activeCount] = await Promise.all([
+  const [profile, activeCount, resolvedParams] = await Promise.all([
     getUserProfile(user.id, user.email ?? ""),
     countActiveInvoices(user.id),
+    searchParams,
   ]);
 
+  const prefill = parseInvoicePrefillParams(resolvedParams);
   const atFreeLimit = profile.plan === "free" && activeCount >= 1;
+  const resolvedCurrency = prefill?.currency ?? profile.default_currency;
+  const resolvedDueDate = prefill?.due_date ?? addDaysIso(todayIso, 7);
 
   return (
     <div className="space-y-5">
@@ -65,13 +74,25 @@ async function NewInvoiceContent() {
         </div>
       )}
 
+      {prefill && !atFreeLimit && (
+        <div
+          role="status"
+          className="rounded-[12px] border border-[#BBF7D0] bg-[#F2FDF5] px-4 py-3 text-xs font-medium text-[#14532D] sm:px-5"
+        >
+          Pre-filled from the reminder email generator—review your client
+          details and click <strong>Create invoice</strong> to activate your
+          automated cadence.
+        </div>
+      )}
+
       <div className="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-[0_1px_2px_rgba(17,17,17,0.03),0_10px_28px_-20px_rgba(17,17,17,0.12)] sm:p-6">
         <InvoiceForm
-          key={profile.default_currency}
+          key={`${resolvedCurrency}:${prefill?.source ?? "default"}`}
           mode="create"
           todayIso={todayIso}
-          defaultDueDate={addDaysIso(todayIso, 7)}
-          defaultCurrency={profile.default_currency}
+          defaultDueDate={resolvedDueDate}
+          defaultCurrency={resolvedCurrency}
+          prefill={prefill ?? undefined}
           disabled={atFreeLimit}
           twoColumn={true}
         />
@@ -80,7 +101,7 @@ async function NewInvoiceContent() {
   );
 }
 
-export default function NewInvoicePage() {
+export default function NewInvoicePage(props: PageProps<"/invoices/new">) {
   return (
     <Suspense
       fallback={
@@ -90,7 +111,7 @@ export default function NewInvoicePage() {
         </div>
       }
     >
-      <NewInvoiceContent />
+      <NewInvoiceContent searchParams={props.searchParams} />
     </Suspense>
   );
 }

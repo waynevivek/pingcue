@@ -19,11 +19,13 @@ export type AuthMode = "signin" | "signup" | "forgot";
 export function AuthForm({
   disabled,
   upgrade = false,
+  nextPath,
   initialMode = "signin",
   callbackError,
 }: {
   disabled: boolean;
   upgrade?: boolean;
+  nextPath?: string;
   initialMode?: AuthMode;
   callbackError?: string;
 }) {
@@ -77,6 +79,16 @@ export function AuthForm({
             $19 Founding Pass
           </span>{" "}
           checkout.
+        </div>
+      )}
+
+      {!upgrade && nextPath?.startsWith("/invoices/new") && (
+        <div
+          role="note"
+          className="mb-4 rounded-2xl border border-[#BBF7D0] bg-[#DCFCE7] px-4 py-3 text-xs font-medium leading-relaxed text-[#14532D]"
+        >
+          Your invoice details are saved in this link—sign in or create a free
+          account to automate your prefilled reminder cadence.
         </div>
       )}
 
@@ -183,6 +195,7 @@ export function AuthForm({
           className="mt-5 space-y-4"
         >
           {upgrade && <input type="hidden" name="upgrade" value="1" />}
+          {nextPath && <input type="hidden" name="next" value={nextPath} />}
 
           <div>
             <Label htmlFor="auth-email">Email</Label>

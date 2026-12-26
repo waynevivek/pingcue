@@ -17,6 +17,7 @@ import {
   type Invoice,
   type InvoiceFormState,
 } from "@/lib/invoices";
+import type { InvoicePrefillData } from "@/lib/email-generator";
 import { CurrencyPicker } from "../CurrencyPicker";
 import { createInvoiceAction, updateInvoiceAction } from "./actions";
 
@@ -26,6 +27,7 @@ type InvoiceFormProps =
       defaultDueDate: string;
       todayIso: string;
       defaultCurrency?: Currency;
+      prefill?: InvoicePrefillData;
       disabled?: boolean;
       twoColumn?: boolean;
     }
@@ -81,13 +83,16 @@ export function InvoiceForm(props: InvoiceFormProps) {
   const [dueDate, setDueDate] = useState(
     props.mode === "edit" ? props.invoice.due_date : props.defaultDueDate
   );
+  const prefill = props.mode === "create" ? props.prefill : undefined;
   const [fields, setFields] = useState({
-    title: invoice?.title ?? "",
-    client_name: invoice?.client_name ?? "",
-    client_email: invoice?.client_email ?? "",
+    title: invoice?.title ?? prefill?.title ?? "",
+    client_name: invoice?.client_name ?? prefill?.client_name ?? "",
+    client_email: invoice?.client_email ?? prefill?.client_email ?? "",
     client_whatsapp: invoice?.client_whatsapp ?? "",
-    amount: invoice ? minorToMajorInput(invoice.amount_minor) : "",
-    payment_link: invoice?.payment_link ?? "",
+    amount: invoice
+      ? minorToMajorInput(invoice.amount_minor)
+      : (prefill?.amount ?? ""),
+    payment_link: invoice?.payment_link ?? prefill?.payment_link ?? "",
     reminder_offsets: invoice
       ? formatOffsetsInput(invoice.reminder_offsets)
       : formatOffsetsInput([...DEFAULT_REMINDER_OFFSETS]),

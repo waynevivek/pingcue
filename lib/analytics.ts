@@ -10,7 +10,10 @@ export type AnalyticsEventName =
   | "template_copy"
   | "guide_cta_click"
   | "wame_link_copy"
-  | "wame_link_open";
+  | "wame_link_open"
+  | "email_generator_copy"
+  | "email_generator_open"
+  | "email_generator_automate";
 
 export type AnalyticsEventProps = Record<string, string | number | boolean>;
 

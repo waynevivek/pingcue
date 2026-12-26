@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleMetaBar } from "@/app/components/ArticleMetaBar";
 import { CopyableTemplateCard } from "@/app/components/CopyableTemplateCard";
+import { EmailReminderGenerator } from "@/app/components/EmailReminderGenerator";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import { OpenFaqList } from "@/app/components/OpenFaqList";
@@ -8,6 +9,7 @@ import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
+  buildFreeToolJsonLd,
   buildPageMetadata,
 } from "@/lib/seo";
 import { SEO_CONTENT_LAST_MODIFIED } from "@/lib/seo-routes";
@@ -18,7 +20,7 @@ const PATH = "/templates/invoice-payment-reminder-emails";
 const HEADLINE =
   "Invoice Payment Reminder Email Templates: Polite to Final Notice (-3d to +30d)";
 const DESCRIPTION =
-  "Copy 8 polite-to-final invoice reminder and overdue follow-up email templates, plus partial-payment scripts for freelancers chasing unpaid invoices.";
+  "Generate or copy 8 polite-to-final invoice reminder email templates (-3d to +30d) with 1-click Gmail compose and automated cadence handoff.";
 
 export const metadata = buildPageMetadata({
   title: "Invoice Reminder & Follow-Up Email Templates",
@@ -28,13 +30,14 @@ export const metadata = buildPageMetadata({
   publishedTime: PUBLISHED_DATE,
   modifiedTime: SEO_CONTENT_LAST_MODIFIED,
   keywords: [
-    "invoice reminder email",
+    "payment reminder template email",
     "invoice chasing email template",
+    "invoice reminder email",
+    "overdue invoice reminder email",
+    "friendly reminder past due invoice",
+    "friendly reminder to pay invoice",
     "invoice payment follow up email",
-    "invoice payment reminder email template",
-    "polite overdue invoice email",
-    "final notice unpaid invoice email",
-    "partial payment reminder email",
+    "invoice reminder message",
   ],
 });
 
@@ -236,12 +239,26 @@ export default function InvoiceEmailTemplatesPage() {
           siteUrl,
         })}
       />
+      <JsonLd
+        data={buildFreeToolJsonLd({
+          name: "Invoice Payment Reminder Email Generator — PingCue",
+          description: DESCRIPTION,
+          path: PATH,
+          featureList: [
+            "Generates customized polite-to-firm invoice chasing emails (-3d to +30d)",
+            "Presets for Stripe Payment Links, Wise, PayPal, UPI/Razorpay, and bank transfers",
+            "1-click Open in Gmail, Mail app, and copy-to-clipboard",
+            "Automatic escalation schedule preview with 1-click prefilled automation handoff",
+          ],
+          siteUrl,
+        })}
+      />
       <JsonLd data={buildFaqJsonLd(FAQS)} />
 
       <article>
         <header className="max-w-3xl">
           <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#FFF1A8] px-3 py-1 text-xs font-semibold text-[#4B4116]">
-            Email templates · Copy &amp; paste
+            Free Email Generator + 8 Copy-Ready Templates
           </span>
           <h1 className="mt-4 font-sans text-[32px] font-semibold leading-[1.08] tracking-[-0.04em] text-[#111111] sm:text-[44px]">
             {HEADLINE}
@@ -251,13 +268,17 @@ export default function InvoiceEmailTemplatesPage() {
             updatedDate={SEO_CONTENT_LAST_MODIFIED}
           />
           <p className="mt-4 text-[16px] leading-[1.65] text-[#52525B] sm:text-[17px]">
-            The cleanest way to chase an unpaid freelance invoice is a calm,
-            predictable escalation: friendly before and right after the due
-            date, firm once it hits a week overdue, and direct at 30 days. Copy
-            any script below or let PingCue run the entire schedule
-            automatically.
+            Need an invoice chasing email template or friendly reminder to pay a
+            past-due invoice right now? Fill in your invoice details below to
+            generate a tailored email with 1-click Gmail compose, or copy any of
+            the 8 escalating templates below.
           </p>
         </header>
+
+        {/* Interactive Email & Escalation Cadence Builder */}
+        <div className="mt-8">
+          <EmailReminderGenerator defaultRail="general" defaultCurrency="USD" />
+        </div>
 
         {/* Answer-first cadence summary table */}
         <section
@@ -443,24 +464,33 @@ export default function InvoiceEmailTemplatesPage() {
         {/* Related resources cross-links */}
         <section
           aria-label="Related guides"
-          className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2"
+          className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3"
         >
           <Link
-            href="/templates/whatsapp-payment-reminder-messages"
+            href="/tools/whatsapp-payment-link-generator"
             className="rounded-[22px] border border-black/[0.08] bg-[#D6F7A3] p-5 transition-transform duration-150 hover:-translate-y-0.5"
           >
-            <p className="text-xs font-semibold text-[#28420C]">Next resource</p>
-            <p className="mt-1 text-[17px] font-semibold text-[#111111]">
-              Copy polite WhatsApp payment nudge templates →
+            <p className="text-xs font-semibold text-[#28420C]">Free tool</p>
+            <p className="mt-1 text-[16px] font-semibold text-[#111111]">
+              WhatsApp wa.me payment reminder generator →
             </p>
           </Link>
           <Link
-            href="/guides/how-to-chase-unpaid-invoices"
-            className="rounded-[22px] border border-black/[0.08] bg-[#D9E6FF] p-5 transition-transform duration-150 hover:-translate-y-0.5"
+            href="/templates/wise-paypal-payment-reminder"
+            className="rounded-[22px] border border-black/[0.08] bg-[#FFD7DC] p-5 transition-transform duration-150 hover:-translate-y-0.5"
           >
-            <p className="text-xs font-semibold text-[#1E335C]">Next resource</p>
-            <p className="mt-1 text-[17px] font-semibold text-[#111111]">
-              Read the 6-step overdue invoice playbook →
+            <p className="text-xs font-semibold text-[#5C232B]">Cross-border</p>
+            <p className="mt-1 text-[16px] font-semibold text-[#111111]">
+              Wise &amp; PayPal payment reminder templates →
+            </p>
+          </Link>
+          <Link
+            href="/templates/upi-payment-reminder-message"
+            className="rounded-[22px] border border-black/[0.08] bg-[#FFF1A8] p-5 transition-transform duration-150 hover:-translate-y-0.5"
+          >
+            <p className="text-xs font-semibold text-[#4B4116]">INR &amp; UPI</p>
+            <p className="mt-1 text-[16px] font-semibold text-[#111111]">
+              UPI &amp; Razorpay payment reminder scripts →
             </p>
           </Link>
         </section>

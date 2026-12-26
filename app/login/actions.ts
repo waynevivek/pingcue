@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { sanitizeRedirectPath } from "@/lib/auth";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/db";
 import { resolveAppOrigin } from "@/lib/site-config";
 
@@ -52,6 +53,10 @@ export async function signInAction(
   }
 
   const wantsUpgrade = formData.get("upgrade") === "1";
+  const rawNext = String(formData.get("next") ?? "");
+  const nextPath = wantsUpgrade
+    ? "/dashboard?upgrade=1"
+    : sanitizeRedirectPath(rawNext, "/dashboard");
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -63,7 +68,7 @@ export async function signInAction(
     return { error: error.message };
   }
 
-  redirect(wantsUpgrade ? "/dashboard?upgrade=1" : "/dashboard");
+  redirect(nextPath);
 }
 
 export async function signUpAction(
@@ -83,7 +88,10 @@ export async function signUpAction(
   }
 
   const wantsUpgrade = formData.get("upgrade") === "1";
-  const nextPath = wantsUpgrade ? "/dashboard?upgrade=1" : "/dashboard";
+  const rawNext = String(formData.get("next") ?? "");
+  const nextPath = wantsUpgrade
+    ? "/dashboard?upgrade=1"
+    : sanitizeRedirectPath(rawNext, "/dashboard");
   const emailRedirectTo = buildCallbackUrl(nextPath);
 
   const supabase = await createSupabaseServerClient();

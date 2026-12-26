@@ -19,7 +19,7 @@ export type PublicSeoRoute = {
   includeOgImage?: boolean;
 };
 
-export const SEO_CONTENT_LAST_MODIFIED = "2026-12-06";
+export const SEO_CONTENT_LAST_MODIFIED = "2026-12-26";
 export const LEGAL_CONTENT_LAST_MODIFIED = "2026-11-24";
 
 /**
@@ -56,7 +56,7 @@ export const PUBLIC_SEO_ROUTES: readonly PublicSeoRoute[] = [
     path: "/templates/invoice-payment-reminder-emails",
     title: "Invoice Reminder & Follow-Up Email Templates",
     description:
-      "Copy 8 polite-to-final invoice reminder and overdue follow-up email templates, plus partial-payment scripts for freelancers chasing unpaid invoices.",
+      "Generate or copy 8 polite-to-final invoice reminder email templates (-3d to +30d) with 1-click Gmail compose and automated cadence handoff.",
     category: "template",
     lastModified: SEO_CONTENT_LAST_MODIFIED,
     changeFrequency: "monthly",
@@ -158,7 +158,7 @@ export const PUBLIC_SEO_ROUTES: readonly PublicSeoRoute[] = [
     changeFrequency: "monthly",
     priority: 0.5,
     includeInSitemap: false,
-    includeInLlms: true,
+    includeInLlms: false,
   },
   {
     path: "/terms",

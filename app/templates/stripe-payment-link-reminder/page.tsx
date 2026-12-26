@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleMetaBar } from "@/app/components/ArticleMetaBar";
 import { CopyableTemplateCard } from "@/app/components/CopyableTemplateCard";
+import { EmailReminderGenerator } from "@/app/components/EmailReminderGenerator";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import { OpenFaqList } from "@/app/components/OpenFaqList";
@@ -168,6 +169,10 @@ const FAQS = [
     q: "What if my client pays part of a Stripe Payment Link via bank transfer instead?",
     a: "Record the partial amount received in PingCue and paste a fresh link (or bank instructions) for the remaining balance. Subsequent reminders automatically chase only the unpaid remainder.",
   },
+  {
+    q: "How do Stripe payment notifications and custom order/reference fields work on Payment Links?",
+    a: "In Stripe Dashboard → Settings → Emails, you can enable successful payment receipts and merchant notifications, and inside any Stripe Payment Link you can enable Custom fields (such as Invoice # or Order Reference) during checkout. However, those settings only fire after checkout—Stripe still does not send scheduled overdue reminders for unpaid Payment Links.",
+  },
 ] as const;
 
 export default function StripePaymentLinkReminderPage() {
@@ -213,6 +218,17 @@ export default function StripePaymentLinkReminderPage() {
             schedule in PingCue with 0% transaction fees.
           </p>
         </header>
+
+        {/* Rail-preset Email Builder */}
+        <div className="mt-8">
+          <EmailReminderGenerator
+            defaultRail="stripe"
+            defaultCurrency="USD"
+            headingId="stripe-email-generator-heading"
+            title="Generate a Stripe Payment Link reminder email"
+            subtitle="Pre-configured for buy.stripe.com checkout links, corporate card limits, and ACH fallbacks—open in Gmail or automate the full cadence free."
+          />
+        </div>
 
         {/* Direct answer box */}
         <section

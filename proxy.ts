@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { sanitizeRedirectPath } from "@/lib/auth";
 import { getSupabasePublicEnv } from "@/lib/supabase-env";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/invoices", "/settings"];
@@ -18,7 +19,16 @@ export async function proxy(request: NextRequest) {
   if (!env) {
     if (isProtectedPath(pathname)) {
       const loginUrl = request.nextUrl.clone();
+      const targetPath = sanitizeRedirectPath(
+        `${pathname}${request.nextUrl.search}`,
+        "/dashboard"
+      );
       loginUrl.pathname = "/login";
+      loginUrl.search = "";
+      if (targetPath !== "/dashboard") {
+        loginUrl.searchParams.set("mode", "signup");
+        loginUrl.searchParams.set("next", targetPath);
+      }
       return NextResponse.redirect(loginUrl);
     }
     return NextResponse.next();
@@ -49,16 +59,32 @@ export async function proxy(request: NextRequest) {
 
   if (!user && isProtectedPath(pathname)) {
     const loginUrl = request.nextUrl.clone();
+    const targetPath = sanitizeRedirectPath(
+      `${pathname}${request.nextUrl.search}`,
+      "/dashboard"
+    );
     loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    if (targetPath !== "/dashboard") {
+      loginUrl.searchParams.set("mode", "signup");
+      loginUrl.searchParams.set("next", targetPath);
+    }
     return NextResponse.redirect(loginUrl);
   }
 
   if (user && pathname === "/login") {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search =
-      request.nextUrl.searchParams.get("upgrade") === "1" ? "?upgrade=1" : "";
-    return NextResponse.redirect(dashboardUrl);
+    const nextParam = request.nextUrl.searchParams.get("next");
+    const safeNext = sanitizeRedirectPath(nextParam, "/dashboard");
+    const destination =
+      safeNext !== "/dashboard"
+        ? new URL(safeNext, request.nextUrl.origin)
+        : new URL(
+            request.nextUrl.searchParams.get("upgrade") === "1"
+              ? "/dashboard?upgrade=1"
+              : "/dashboard",
+            request.nextUrl.origin
+          );
+    return NextResponse.redirect(destination);
   }
 
   return supabaseResponse;

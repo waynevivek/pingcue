@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleMetaBar } from "@/app/components/ArticleMetaBar";
 import { CopyableTemplateCard } from "@/app/components/CopyableTemplateCard";
+import { EmailReminderGenerator } from "@/app/components/EmailReminderGenerator";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import { OpenFaqList } from "@/app/components/OpenFaqList";
@@ -168,6 +169,17 @@ export default function UpiPaymentReminderMessagePage() {
             paid faster without straining client goodwill.
           </p>
         </header>
+
+        {/* Rail-preset Email Builder */}
+        <div className="mt-8">
+          <EmailReminderGenerator
+            defaultRail="upi"
+            defaultCurrency="INR"
+            headingId="upi-email-generator-heading"
+            title="Generate a polite INR / UPI or Razorpay payment reminder email"
+            subtitle="Pre-configured in INR with UTR confirmation, ₹1L daily UPI limit fallback, and TDS wording—open in Gmail or automate the cadence free."
+          />
+        </div>
 
         {/* Practical India freelance notes */}
         <section

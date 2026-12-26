@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArticleMetaBar } from "@/app/components/ArticleMetaBar";
 import { CopyableTemplateCard } from "@/app/components/CopyableTemplateCard";
+import { EmailReminderGenerator } from "@/app/components/EmailReminderGenerator";
 import { JsonLd } from "@/app/components/JsonLd";
 import { MarketingShell } from "@/app/components/MarketingShell";
 import { OpenFaqList } from "@/app/components/OpenFaqList";
@@ -234,6 +235,17 @@ export default function WisePaypalPaymentReminderPage() {
             , and international bank transfers.
           </p>
         </header>
+
+        {/* Rail-preset Email Builder */}
+        <div className="mt-8">
+          <EmailReminderGenerator
+            defaultRail="wise_paypal"
+            defaultCurrency="USD"
+            headingId="wise-email-generator-heading"
+            title="Generate a Wise or PayPal payment reminder email"
+            subtitle="Pre-configured for USD, EUR, and GBP cross-border clearing windows—open straight in Gmail or automate the full schedule free."
+          />
+        </div>
 
         {/* Clearing window reference */}
         <section

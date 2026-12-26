@@ -9,7 +9,7 @@ import {
   SparkleSticker,
   StarBuddySticker,
 } from "@/app/components/HeroStickers";
-import { getAuthCallbackErrorMessage } from "@/lib/auth";
+import { getAuthCallbackErrorMessage, sanitizeRedirectPath } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/db";
 import { buildPageMetadata } from "@/lib/seo";
 import { AuthForm, type AuthMode } from "./AuthForm";
@@ -42,6 +42,8 @@ async function LoginFormSection({
   const rawMode = readParam(resolvedParams, "mode");
   const initialMode: AuthMode =
     rawMode === "signup" || rawMode === "forgot" ? rawMode : "signin";
+  const rawNext = readParam(resolvedParams, "next");
+  const nextPath = rawNext ? sanitizeRedirectPath(rawNext, "") : "";
   const callbackError = getAuthCallbackErrorMessage(
     readParam(resolvedParams, "error")
   );
@@ -50,6 +52,7 @@ async function LoginFormSection({
     <AuthForm
       disabled={!configured}
       upgrade={upgrade}
+      nextPath={nextPath || undefined}
       initialMode={initialMode}
       callbackError={callbackError}
     />

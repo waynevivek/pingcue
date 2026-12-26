@@ -285,6 +285,7 @@ test("PUBLIC_SEO_ROUTES, sitemap exclusions, llms.txt hygiene, and llms-full.txt
   const llms = buildLlmsTxt("https://pingcue.app", "support@pingcue.app");
   assert.match(llms, /https:\/\/pingcue\.app\/llms-full\.txt/);
   assert.match(llms, /support@pingcue\.app/);
+  assert.equal(llms.includes("/login"), false);
   assert.equal(llms.includes("## Key Facts"), false);
   // Every list item after the first H2 should be a Markdown [name](url) link
   const afterFirstH2 = llms.slice(llms.indexOf("## "));
