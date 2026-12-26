@@ -470,13 +470,27 @@ export function PaperPlaneSticker({ className }: StickerProps) {
  * (inspired by dusk.bot's perched cat!). Falls asleep with floating z-z-z when
  * the user clicks Pause in the demo!
  */
+export type MascotMood = "friendly" | "firm" | "final" | "copied";
+
 export function PerchedPingMascot({
   sleeping,
+  mood = "friendly",
   className,
 }: {
   sleeping: boolean;
+  mood?: MascotMood;
   className?: string;
 }) {
+  const bodyFill = sleeping
+    ? "#FFE875"
+    : mood === "firm"
+      ? "#FFE875"
+      : mood === "final"
+        ? "#FFD7DC"
+        : mood === "copied"
+          ? "#C3F584"
+          : "#C8F392";
+
   return (
     <div
       aria-hidden="true"
@@ -535,6 +549,35 @@ export function PerchedPingMascot({
           </g>
         )}
 
+        {/* Celebratory mint check badge when copied */}
+        {!sleeping && mood === "copied" && (
+          <g>
+            <circle
+              cx="90"
+              cy="18"
+              r="11"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="3"
+            />
+            <circle
+              cx="90"
+              cy="18"
+              r="9"
+              fill="#C3F584"
+              stroke="#18181B"
+              strokeWidth="2"
+            />
+            <path
+              d="M86 18.2L88.8 21L94.5 15.2"
+              stroke="#18181B"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        )}
+
         {/* White vinyl sticker outline around cute rounded buddy */}
         <path
           d="M24 27L31 15L42 23H58L69 15L76 27C81 32 82 40 82 48V61H18V48C18 40 19 32 24 27Z"
@@ -547,7 +590,7 @@ export function PerchedPingMascot({
         {/* Little cat-ear envelope buddy body */}
         <path
           d="M25 28L31.5 17.5L41.5 24.5H58.5L68.5 17.5L75 28C79.5 32.5 80 40 80 48V59H20V48C20 40 20.5 32.5 25 28Z"
-          fill={sleeping ? "#FFE875" : "#C8F392"}
+          fill={bodyFill}
           stroke="#18181B"
           strokeWidth="2.4"
           strokeLinejoin="round"
@@ -557,7 +600,7 @@ export function PerchedPingMascot({
         <path d="M31.5 22L36 25.5H28.5L31.5 22Z" fill="#FF9AA2" />
         <path d="M68.5 22L71.5 25.5H64L68.5 22Z" fill="#FF9AA2" />
 
-        {/* Cute eyes: awake vs peaceful snoozing */}
+        {/* Cute eyes: sleeping, copied happy arcs, or alert */}
         {sleeping ? (
           <>
             <path
@@ -573,8 +616,39 @@ export function PerchedPingMascot({
               strokeLinecap="round"
             />
           </>
+        ) : mood === "copied" ? (
+          <>
+            <path
+              d="M34 42C35.8 38.8 40.2 38.8 42 42"
+              stroke="#18181B"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M58 42C59.8 38.8 64.2 38.8 66 42"
+              stroke="#18181B"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </>
         ) : (
           <>
+            {mood === "final" && (
+              <>
+                <path
+                  d="M33.5 34.5L42.5 36.5"
+                  stroke="#18181B"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M66.5 34.5L57.5 36.5"
+                  stroke="#18181B"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </>
+            )}
             <circle cx="38" cy="40.5" r="3.2" fill="#18181B" />
             <circle cx="62" cy="40.5" r="3.2" fill="#18181B" />
             <circle cx="37" cy="39.4" r="1.1" fill="#FFFFFF" />
@@ -589,6 +663,13 @@ export function PerchedPingMascot({
         {/* Mouth */}
         {sleeping ? (
           <circle cx="50" cy="46.5" r="2.2" fill="#FF8FA3" stroke="#18181B" strokeWidth="1.6" />
+        ) : mood === "final" ? (
+          <path
+            d="M46.5 46.2H53.5"
+            stroke="#18181B"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
         ) : (
           <path
             d="M46.5 45.2C48 47.4 52 47.4 53.5 45.2"

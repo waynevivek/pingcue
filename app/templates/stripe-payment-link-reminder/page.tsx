@@ -224,9 +224,7 @@ export default function StripePaymentLinkReminderPage() {
           <EmailReminderGenerator
             defaultRail="stripe"
             defaultCurrency="USD"
-            headingId="stripe-email-generator-heading"
-            title="Generate a Stripe Payment Link reminder email"
-            subtitle="Pre-configured for buy.stripe.com checkout links, corporate card limits, and ACH fallbacks—open in Gmail or automate the full cadence free."
+            headingId="stripe-email-generator"
           />
         </div>
 

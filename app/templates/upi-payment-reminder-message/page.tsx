@@ -175,9 +175,7 @@ export default function UpiPaymentReminderMessagePage() {
           <EmailReminderGenerator
             defaultRail="upi"
             defaultCurrency="INR"
-            headingId="upi-email-generator-heading"
-            title="Generate a polite INR / UPI or Razorpay payment reminder email"
-            subtitle="Pre-configured in INR with UTR confirmation, ₹1L daily UPI limit fallback, and TDS wording—open in Gmail or automate the cadence free."
+            headingId="upi-email-generator"
           />
         </div>
 

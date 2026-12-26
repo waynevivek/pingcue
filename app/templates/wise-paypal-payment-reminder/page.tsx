@@ -241,9 +241,7 @@ export default function WisePaypalPaymentReminderPage() {
           <EmailReminderGenerator
             defaultRail="wise_paypal"
             defaultCurrency="USD"
-            headingId="wise-email-generator-heading"
-            title="Generate a Wise or PayPal payment reminder email"
-            subtitle="Pre-configured for USD, EUR, and GBP cross-border clearing windows—open straight in Gmail or automate the full schedule free."
+            headingId="wise-email-generator"
           />
         </div>
 
